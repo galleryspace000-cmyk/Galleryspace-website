@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { artists } from '../services/data';
+import { fetchArtists, getImageUrl } from '../services/api';
 
 const Artists: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [artists, setArtists] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchArtists().then(setArtists).catch(console.error);
+  }, []);
 
   const filteredArtists = artists.filter(artist => 
     artist.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -30,7 +35,7 @@ const Artists: React.FC = () => {
           <Link to={`/artists/${artist.id}`} key={artist.id} className="group block">
             <div className="aspect-square overflow-hidden bg-gray-200 mb-4">
               <img 
-                src={artist.imageUrl} 
+                src={getImageUrl(artist.imageUrl)} 
                 alt={artist.name} 
                 className="w-full h-full object-cover "
               />

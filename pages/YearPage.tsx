@@ -1,11 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { exhibitions } from '../services/data';
+import { getImageUrl } from '../services/api';
 
 const YearPage: React.FC = () => {
   const { year } = useParams<{ year: string }>();
   const yearNum = parseInt(year || '2025');
-  const yearExhibitions = exhibitions.filter(e => e.year === yearNum);
+  const [yearExhibitions, setYearExhibitions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/exhibitions')
+      .then(res => res.json())
+      .then(data => {
+        const filtered = data.filter((e: any) => new Date(e.startDate).getFullYear() === yearNum);
+        setYearExhibitions(filtered);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [yearNum]);
+
+  if (loading) return <div className="pt-40 px-8 text-center text-gray-500">Loading Archive...</div>;
 
   return (
     <div className="min-h-screen pt-24 md:pt-40 px-4 md:px-8 pb-12">
@@ -19,13 +36,13 @@ const YearPage: React.FC = () => {
           <div key={exhib.id} className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 group">
             <Link to={`/exhibition/${exhib.id}`} className="overflow-hidden block">
               <img 
-                src={exhib.coverImage} 
+                src={getImageUrl(exhib.coverImage)} 
                 alt={exhib.title} 
                 className="w-full h-64 md:h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
               />
             </Link>
             <div className="flex flex-col justify-center">
-              <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">{exhib.dateRange}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">{new Date(exhib.startDate).toLocaleDateString()} - {new Date(exhib.endDate).toLocaleDateString()}</p>
               <h2 className="text-2xl md:text-3xl font-serif mb-4 md:mb-6 group-hover:underline decoration-1 underline-offset-8">
                 <Link to={`/exhibition/${exhib.id}`}>{exhib.title}</Link>
               </h2>

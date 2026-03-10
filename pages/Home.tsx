@@ -2,8 +2,8 @@
 import LayeredGalleryBlock from '@/components/LayeredGalleryBlock';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchSettings, fetchExhibitions, getImageUrl } from '../services/api';
 
-// --- DATA: Famous Painters Quotes & Images ---
 const artistQuotes = [
   {
     id: 1,
@@ -40,8 +40,15 @@ const artistQuotes = [
 const Home: React.FC = () => {
   // --- STATE: Handle Quote Rotation ---
   const [currentIndex, setCurrentIndex] = useState(0);
-  // --- STATE: Handle Exhibition Tab Selection ---
   const [activeTab, setActiveTab] = useState('New');
+
+  const [settings, setSettings] = useState<any>({});
+  const [exhibitions, setExhibitions] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchSettings().then(setSettings).catch(console.error);
+    fetchExhibitions().then(setExhibitions).catch(console.error);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -50,6 +57,24 @@ const Home: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Filter exhibitions based on the active tab
+  const getFilteredExhibition = () => {
+    if (exhibitions.length === 0) return null;
+    
+    if (activeTab === 'New') {
+      // Find the first ongoing or upcoming exhibition
+      return exhibitions.find(e => e.status === 'ongoing' || e.status === 'upcoming') || exhibitions[0];
+    } else if (activeTab === 'Upcoming') {
+      // Find the first upcoming exhibition
+      return exhibitions.find(e => e.status === 'upcoming') || null;
+    } else if (activeTab === 'Past') {
+      // Find the first past exhibition
+      return exhibitions.find(e => e.status === 'past') || null;
+    }
+    return exhibitions[0];
+  };
+
+  const currentExhibition = getFilteredExhibition();
   const currentQuote = artistQuotes[currentIndex];
 
   return (
@@ -62,8 +87,8 @@ const Home: React.FC = () => {
           {/* Hero Image */}
           <div className="flex-1 w-full h-[55vh] md:h-[70vh] relative overflow-hidden shadow-sm">
              <img 
-               src="/gal.png" 
-               alt="Abstract Art" 
+               src={getImageUrl(settings.hero_image)} 
+               alt="Gallery Hero" 
                className="w-full h-full object-cover block transition-transform duration-1000 " 
              />
           </div>
@@ -74,7 +99,7 @@ const Home: React.FC = () => {
               Who We Are
             </h2>
             <p className="text-base md:text-lg text-gray-600 max-w-lg mx-auto md:mx-0 text-justify md:text-left leading-8 font-light">
-              Gallery Space exists at the intersection of modern minimalism and profound artistic expression. We are a sanctuary for contemporary thought, dedicated to showcasing abstract narratives and monochromatic depth. We believe that in the quiet of whitespace, art speaks the loudest.
+              {settings.hero_description || 'Step into a world where every canvas tells a story...'}
             </p>
           </div>
         </div>
@@ -84,7 +109,7 @@ const Home: React.FC = () => {
       <section className="py-32 px-[8%] bg-white relative">
         <div className="flex flex-col md:flex-row items-center gap-16 md:gap-[8%]">
           {/* Image Box */}
-          <LayeredGalleryBlock/>
+          <LayeredGalleryBlock exhibition={currentExhibition} />
           {/* <div className="flex-1 w-full h-[600px] relative shadow-2xl">
              <img 
                src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=2071&auto=format&fit=crop" 
@@ -98,49 +123,53 @@ const Home: React.FC = () => {
              </div>
           </div> */}
 
-          {/* Details Column */}
-          <div className="flex-1 w-full text-center md:text-left flex flex-col items-center md:items-start">
-            
-            {/* Navigation Tabs */}
-            <div className="flex gap-8 mb-10 border-b border-gray-200 pb-3 w-full md:w-auto justify-center md:justify-start">
-               {['New', 'Upcoming', 'Past'].map((item) => (
-                 <button 
-                   key={item} 
-                   onClick={() => setActiveTab(item)}
-                   className={`text-xs font-bold uppercase tracking-[0.25em] transition-all relative
-                     ${activeTab === item ? 'text-[#1A1A1A]' : 'text-gray-400 hover:text-[#1A1A1A]'}
-                     ${activeTab === item ? 'after:content-[""] after:absolute after:-bottom-[13px] after:left-0 after:w-full after:h-[2px] after:bg-[#1A1A1A]' : ''}
-                   `}
-                 >
-                   {item}
-                 </button>
-               ))}
-            </div>
+            {/* Details Column */}
+            <div className="flex-1 w-full text-center md:text-left flex flex-col items-center md:items-start">
+              
+              {/* Navigation Tabs */}
+              <div className="flex gap-8 mb-10 border-b border-gray-200 pb-3 w-full md:w-auto justify-center md:justify-start">
+                 {['New', 'Upcoming', 'Past'].map((item) => (
+                   <button 
+                     key={item} 
+                     onClick={() => setActiveTab(item)}
+                     className={`text-xs font-bold uppercase tracking-[0.25em] transition-all relative
+                       ${activeTab === item ? 'text-[#1A1A1A]' : 'text-gray-400 hover:text-[#1A1A1A]'}
+                       ${activeTab === item ? 'after:content-[""] after:absolute after:-bottom-[13px] after:left-0 after:w-full after:h-[2px] after:bg-[#1A1A1A]' : ''}
+                     `}
+                   >
+                     {item}
+                   </button>
+                 ))}
+              </div>
 
-            {/* Label */}
-            <span className="block text-xl md:text-2xl font-light tracking-wide text-gray-400 mb-4">
-              02. Ongoing Exhibition
-            </span>
-            
-            {/* Title */}
-            <h2 className="font-serif font-normal text-4xl md:text-5xl mb-6 text-[#1A1A1A]">
-              Shadows & Silhouette
-            </h2>
-            
-            <div className="mb-8 font-serif text-xl italic text-gray-500 space-y-1">
-              <p>Curated by Elena Vane</p>
-              <p>Main Hall, Floor 2</p>
+              {currentExhibition ? (
+                <>
+                  <span className="block text-xl md:text-2xl font-light tracking-wide text-gray-400 mb-4 uppercase">
+                    {currentExhibition.status} Exhibition
+                  </span>
+                  
+                  <h2 className="font-serif font-normal text-4xl md:text-5xl mb-6 text-[#1A1A1A]">
+                    {currentExhibition.title}
+                  </h2>
+                  
+                  <div className="mb-8 font-serif text-xl italic text-gray-500 space-y-1">
+                    <p>{new Date(currentExhibition.startDate).toLocaleDateString()} - {new Date(currentExhibition.endDate).toLocaleDateString()}</p>
+                    <p>{currentExhibition.location}</p>
+                  </div>
+                  
+                  <p className="text-gray-600 mb-10 font-light leading-relaxed max-w-md mx-auto md:mx-0 text-lg">
+                    {currentExhibition.description.substring(0, 150)}...
+                  </p>
+                  
+                  <Link to={`/exhibition/${currentExhibition.id}`} 
+                        className="group inline-block px-10 py-4 border border-[#1A1A1A] text-xs font-bold tracking-[0.2em] uppercase transition-all hover:bg-[#1A1A1A] hover:text-white">
+                    View Exhibition
+                  </Link>
+                </>
+              ) : (
+                <p>No {activeTab.toLowerCase()} exhibitions currently available.</p>
+              )}
             </div>
-            
-            <p className="text-gray-600 mb-10 font-light leading-relaxed max-w-md mx-auto md:mx-0 text-lg">
-              An exploration of light deprivation and the shapes that emerge from darkness. This collection features works from five international sculptors.
-            </p>
-            
-            <Link to="/exhibition/1" 
-                  className="group inline-block px-10 py-4 border border-[#1A1A1A] text-xs font-bold tracking-[0.2em] uppercase transition-all hover:bg-[#1A1A1A] hover:text-white">
-              View Exhibition
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -148,28 +177,29 @@ const Home: React.FC = () => {
       {/* Changed py-40 to h-[600px] to prevent layout jumping */}
       <section className="h-[600px] px-[8%] bg-[#FAFAFA] border-t border-gray-100 flex flex-col items-center justify-center text-center transition-all duration-500">
         
-        {/* Author Image */}
-        <div className="w-24 h-24 mb-8 rounded-full overflow-hidden border border-gray-200 shadow-inner">
-           <img 
-              src={currentQuote.image} 
-              alt={currentQuote.author} 
-              className="w-full h-full object-cover grayscale" 
-            />
-        </div>
+        {currentQuote && (
+          <>
+            <div className="w-24 h-24 mb-8 rounded-full overflow-hidden border border-gray-200 shadow-inner flex items-center justify-center bg-gray-200">
+               <img 
+                 src={currentQuote.image} 
+                 alt={currentQuote.author} 
+                 className="w-full h-full object-cover grayscale" 
+               />
+            </div>
 
-        {/* Quote Text */}
-        <h3 className="font-serif text-3xl md:text-4xl text-[#1A1A1A] italic leading-tight mb-8 max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-          "{currentQuote.text}"
-        </h3>
+            <h3 className="font-serif text-3xl md:text-4xl text-[#1A1A1A] italic leading-tight mb-8 max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+              "{currentQuote.text}"
+            </h3>
 
-        {/* Author Divider & Name */}
-        <div className="flex items-center gap-6 mt-2">
-           <span className="h-[1px] w-12 bg-neutral-300"></span>
-           <span className="text-xs font-sans tracking-[0.25em] uppercase text-neutral-500 font-medium">
-             {currentQuote.author}
-           </span>
-           <span className="h-[1px] w-12 bg-neutral-300"></span>
-        </div>
+            <div className="flex items-center gap-6 mt-2">
+               <span className="h-[1px] w-12 bg-neutral-300"></span>
+               <span className="text-xs font-sans tracking-[0.25em] uppercase text-neutral-500 font-medium">
+                 {currentQuote.author}
+               </span>
+               <span className="h-[1px] w-12 bg-neutral-300"></span>
+            </div>
+          </>
+        )}
 
       </section>
 

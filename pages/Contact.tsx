@@ -4,25 +4,25 @@ const Contact: React.FC = () => {
   return (
     <div className="min-h-screen pt-24 md:pt-40 px-4 md:px-8 pb-12">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 max-w-6xl mx-auto">
-        
+
         {/* Info */}
         <div className="order-2 md:order-1">
           <h1 className="text-3xl md:text-4xl font-serif tracking-wide mb-8 md:mb-12">CONTACT US</h1>
-          
+
           <div className="space-y-8 md:space-y-10">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Visit</h3>
               <p className="text-base md:text-lg leading-relaxed">
                 Gallery Space<br />
-                Plot No. 12, Road No. 10<br />
-                Jubilee Hills<br />
-                Hyderabad, Telangana 500033
+                259/C, Road No. 12, MLA Colony<br />
+                Banjara Hills<br />
+                Hyderabad, Telangana - 500034 India
               </p>
             </div>
-            
+
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Connect</h3>
-              <p className="text-base md:text-lg">info@galleryspace.hyd</p>
+              <p className="text-base md:text-lg">galleryspace02@gmail.com</p>
               <p className="text-base md:text-lg">+91 40 2355 1234</p>
             </div>
 
@@ -56,7 +56,7 @@ const Contact: React.FC = () => {
         </div>
 
       </div>
-      
+
     </div>
   );
 };

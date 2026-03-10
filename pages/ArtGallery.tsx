@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getGalleryCollection } from '../services/data';
+import { fetchArtworks, getImageUrl } from '../services/api';
 
 const ArtGallery: React.FC = () => {
-  const collection = getGalleryCollection();
+  const [collection, setCollection] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchArtworks(true).then(setCollection).catch(console.error);
+  }, []);
 
   return (
     <div className="min-h-screen pt-24 md:pt-40 px-4 md:px-8 pb-12 bg-[#F5F5F5]">
@@ -14,7 +18,7 @@ const ArtGallery: React.FC = () => {
           <Link to={`/art/${art.id}`} key={art.id} className="group block">
              <div className="w-[300px] aspect-[4/5] bg-gray-200 mb-5 overflow-hidden shadow-sm">
                <img 
-                 src={art.imageUrl} 
+                 src={getImageUrl(art.imageUrl)} 
                  alt={art.title} 
                  loading="lazy"
                  className="w-full h-full object-cover " 

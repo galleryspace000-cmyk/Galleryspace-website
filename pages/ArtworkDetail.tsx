@@ -1,15 +1,27 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getArtworks, getGalleryCollection } from '../services/data';
+import { getImageUrl } from '../services/api';
 
 const ArtworkDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  
-  // Search in both collections
-  const allArts = [...getArtworks(), ...getGalleryCollection()];
-  const art = allArts.find(a => a.id === id);
+  const [art, setArt] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!art) return <div className="pt-40 px-8">Artwork not found</div>;
+  useEffect(() => {
+    fetch(`http://localhost:5000/api/artworks/${id}`)
+      .then(res => res.json())
+      .then(data => {
+        setArt(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [id]);
+
+  if (loading) return <div className="pt-40 px-8">Loading...</div>;
+  if (!art || art.error) return <div className="pt-40 px-8">Artwork not found</div>;
 
   return (
     <div className="min-h-screen pt-24 md:pt-40 px-4 md:px-8 pb-20 flex flex-col items-center">
@@ -17,14 +29,14 @@ const ArtworkDetail: React.FC = () => {
         
         {/* Image Side */}
         <div className="w-full bg-white p-2 md:p-4 shadow-sm">
-          <img src={art.imageUrl} alt={art.title} className="w-full h-auto block" />
+          <img src={getImageUrl(art.imageUrl)} alt={art.title} className="w-full h-auto block" />
         </div>
 
         {/* Details Side */}
         <div className="flex flex-col justify-center h-full pt-4 md:pt-8">
           <h1 className="text-2xl md:text-3xl font-serif mb-2">{art.title}</h1>
-          <Link to={art.artistId !== 'various' ? `/artists/${art.artistId}` : '#'} className="text-base md:text-lg text-gray-500 italic font-serif mb-8 hover:underline">
-            {art.artistName}
+          <Link to={art.artistId ? `/artists/${art.artistId}` : '#'} className="text-base md:text-lg text-gray-500 italic font-serif mb-8 hover:underline">
+            {art.artist?.name || art.artistName}
           </Link>
 
           <div className="space-y-4 border-t border-b border-gray-200 py-6 md:py-8 mb-8">
@@ -47,15 +59,17 @@ const ArtworkDetail: React.FC = () => {
           </p>
 
           <div className="mt-auto">
-            <p className="text-xl font-medium mb-4">{art.price}</p>
-            {!art.isGalleryCollection && (
-              <Link to="/contact" className="inline-block bg-[#1A1A1A] text-white px-8 py-3 text-xs font-bold tracking-[0.2em] uppercase hover:bg-gray-800 transition-colors w-full md:w-auto text-center">
-                Inquire to Acquire
-              </Link>
+            {art.isForSale && !art.isGalleryCollection && (
+              <>
+                <p className="text-xl font-medium mb-4">₹ {art.price}</p>
+                <Link to="/contact" className="inline-block bg-[#1A1A1A] text-white px-8 py-3 text-xs font-bold tracking-[0.2em] uppercase hover:bg-gray-800 transition-colors w-full md:w-auto text-center">
+                  Buy Now
+                </Link>
+              </>
             )}
             {art.isGalleryCollection && (
-              <span className="inline-block border border-[#1A1A1A] px-8 py-3 text-xs font-bold tracking-[0.2em] uppercase w-full md:w-auto text-center">
-                Permanent Collection
+              <span className="inline-block border border-[#1A1A1A] px-8 py-3 text-xs font-bold tracking-[0.2em] uppercase w-full md:w-auto text-center cursor-not-allowed opacity-50">
+                Not For Sale
               </span>
             )}
           </div>

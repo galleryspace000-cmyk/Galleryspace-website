@@ -3,7 +3,7 @@ import React from "react";
 const Footer: React.FC = () => {
   return (
     <footer className="border-t border-[#e0e0e0] bg-white">
-      
+
       <div className="py-24 px-[8%] flex flex-col md:flex-row justify-between gap-12 md:gap-8">
 
         {/* Column 1 */}
@@ -15,9 +15,9 @@ const Footer: React.FC = () => {
           <div className="space-y-4">
             <h4 className="font-serif text-xl italic">Contact Us</h4>
             <div className="text-gray-500 text-sm space-y-2">
-              <p>124 Art District Ave, Metropolis</p>
+              <p>259/C, Road No. 12, MLA Colony Banjara Hills Hyderabad, Telangana - 500034 India</p>
               <p>+91 98765 43210</p>
-              <p>curator@galleryspace.com</p>
+              <p>galleryspace02@gmail.com</p>
             </div>
           </div>
         </div>

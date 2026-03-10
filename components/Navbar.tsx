@@ -61,7 +61,7 @@ const Navbar: React.FC = () => {
             
             {isArchiveOpen && (
               <div className="absolute top-full left-0 pt-4 w-40">
-                <div className="bg-white border border-gray-100 shadow-xl py-4 flex flex-col">
+                <div className="bg-white border border-gray-100 shadow-xl py-2 flex flex-col max-h-60 overflow-y-auto custom-scrollbar">
                   {[2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005,].map((year) => (
                     <Link 
                       key={year}

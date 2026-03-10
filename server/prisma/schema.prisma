@@ -1,0 +1,75 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       String @id @default(uuid())
+  username String @unique
+  password String
+}
+
+model Artist {
+  id           String    @id @default(uuid())
+  name         String
+  bio          String
+  contactEmail String
+  phone        String
+  imageUrl     String?
+  artworks     Artwork[]
+}
+
+model Artwork {
+  id                  String               @id @default(uuid())
+  title               String
+  artistId            String
+  artist              Artist               @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  medium              String
+  dimensions          String
+  year                String
+  price               String?
+  imageUrl            String?
+  description         String
+  isGalleryCollection Boolean              @default(false)
+  isForSale           Boolean              @default(true)
+  exhibitions         ExhibitionArtwork[]
+}
+
+model Exhibition {
+  id               String               @id @default(uuid())
+  title            String
+  startDate        DateTime
+  endDate          DateTime
+  description      String
+  userPerspective  String?              // "Why it matters"
+  location         String?
+  coverImage       String?
+  detailImage      String?
+  artworks         ExhibitionArtwork[]
+}
+
+// Join table for many-to-many relationship
+model ExhibitionArtwork {
+  exhibitionId String
+  artworkId    String
+  exhibition   Exhibition @relation(fields: [exhibitionId], references: [id], onDelete: Cascade)
+  artwork      Artwork    @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  @@id([exhibitionId, artworkId])
+}
+
+model Quote {
+  id     String @id @default(uuid())
+  artist String
+  line   String
+}
+
+model SiteSetting {
+  id    String @id @default(uuid())
+  key   String @unique // e.g., 'hero_image', 'hero_description'
+  value String
+}

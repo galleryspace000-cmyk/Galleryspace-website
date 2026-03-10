@@ -14,6 +14,15 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Footer from './components/Footer';
 
+// Admin Components
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminLayout from './pages/admin/AdminLayout';
+import AdminArtists from './pages/admin/AdminArtists';
+import AdminArtworks from './pages/admin/AdminArtworks';
+import AdminExhibitions from './pages/admin/AdminExhibitions';
+import AdminQuotes from './pages/admin/AdminQuotes';
+import AdminSettings from './pages/admin/AdminSettings';
+
 // Scroll to top on route change
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -28,7 +37,8 @@ const App: React.FC = () => {
     <Router>
       <ScrollToTop />
       <div className="font-sans text-[#1A1A1A] antialiased min-h-screen flex flex-col">
-        <Navbar />
+        {/* Only show Navbar & Footer if not an admin route */}
+        {!window.location.hash.includes('/admin') && <Navbar />}
         
         <main className="flex-grow">
           <Routes>
@@ -42,9 +52,20 @@ const App: React.FC = () => {
             <Route path="/exhibition/:id" element={<ExhibitionDetail />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            {/* Admin Routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route path="dashboard" element={<div>Dashboard Home</div>} />
+              <Route path="artists" element={<AdminArtists />} />
+              <Route path="artworks" element={<AdminArtworks />} />
+              <Route path="exhibitions" element={<AdminExhibitions />} />
+              <Route path="quotes" element={<AdminQuotes />} />
+              <Route path="settings" element={<AdminSettings />} />
+              <Route index element={<AdminArtists />} />
+            </Route>
           </Routes>
         </main>
-        <Footer />
+        {!window.location.hash.includes('/admin') && <Footer />}
 
         {/* <footer className="py-8 text-center text-[10px] uppercase tracking-widest text-gray-400 border-t border-gray-200">
           © 2025 Gallery Space Hyderabad. All Rights Reserved.

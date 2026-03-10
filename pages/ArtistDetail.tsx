@@ -1,13 +1,38 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { artists, getArtworks } from '../services/data';
+import { getImageUrl } from '../services/api';
 
 const ArtistDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const artist = artists.find(a => a.id === id);
-  const artistWorks = getArtworks().filter(a => a.artistId === id);
+  const [artist, setArtist] = useState<any>(null);
+  const [artistWorks, setArtistWorks] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  if (!artist) {
+  useEffect(() => {
+    // Fetch Artist
+    fetch(`http://localhost:5000/api/artists/${id}`)
+      .then(res => res.json())
+      .then(data => {
+        setArtist(data);
+        // Also fetch their works
+        return fetch('http://localhost:5000/api/artworks');
+      })
+      .then(res => res.json())
+      .then((allWorks: any[]) => {
+        if(Array.isArray(allWorks)) {
+          setArtistWorks(allWorks.filter(a => a.artistId === id));
+        }
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [id]);
+
+  if (loading) return <div className="pt-40 px-8">Loading...</div>;
+
+  if (!artist || artist.error) {
     return <div className="pt-40 px-8">Artist not found</div>;
   }
 
@@ -16,7 +41,7 @@ const ArtistDetail: React.FC = () => {
       {/* Bio Section */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 mb-16 md:mb-24">
         <div className="md:col-span-4">
-           <img src={artist.imageUrl} alt={artist.name} className="w-full h-auto " />
+           <img src={getImageUrl(artist.imageUrl)} alt={artist.name} className="w-full h-auto " />
         </div>
         <div className="md:col-span-8 flex flex-col justify-center">
           <h1 className="text-4xl md:text-5xl font-serif mb-6 md:mb-8">{artist.name}</h1>
@@ -38,7 +63,7 @@ const ArtistDetail: React.FC = () => {
         {artistWorks.map((art) => (
           <Link to={`/art/${art.id}`} key={art.id} className="group cursor-pointer">
             <div className="w-full overflow-hidden mb-4">
-               <img src={art.imageUrl} alt={art.title} className="w-full h-auto object-cover group-hover:opacity-80 transition-opacity" />
+               <img src={getImageUrl(art.imageUrl)} alt={art.title} className="w-full h-auto object-cover group-hover:opacity-80 transition-opacity" />
             </div>
             <div className="flex flex-col gap-1">
               <h3 className="font-bold text-sm uppercase tracking-wide">{art.title}</h3>
