@@ -36,20 +36,20 @@ const Contact: React.FC = () => {
 
         {/* Form */}
         <div className="order-1 md:order-2 bg-white p-6 md:p-12 shadow-sm border border-gray-100">
-          <form className="space-y-6 md:space-y-8" onSubmit={(e) => e.preventDefault()}>
+          <form id="contact-form" className="space-y-6 md:space-y-8" onSubmit={(e) => e.preventDefault()}>
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest mb-2">Name</label>
-              <input type="text" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors" />
+              <input type="text" id="name" name="name" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors" />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest mb-2">Email</label>
-              <input type="email" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors" />
+              <input type="email" id="email" name="email" className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors" />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest mb-2">Message</label>
-              <textarea rows={4} className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors resize-none"></textarea>
+              <textarea id="message" name="message" rows={4} className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors resize-none"></textarea>
             </div>
-            <button className="bg-[#1A1A1A] text-white px-10 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity w-full md:w-auto">
+            <button type="submit" className="bg-[#1A1A1A] text-white px-10 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity w-full md:w-auto">
               Send Message
             </button>
           </form>

@@ -17,8 +17,8 @@ model Artist {
   id           String    @id @default(uuid())
   name         String
   bio          String
-  contactEmail String
-  phone        String
+  contactEmail String?
+  phone        String?
   imageUrl     String?
   artworks     Artwork[]
 }
@@ -64,8 +64,9 @@ model ExhibitionArtwork {
 
 model Quote {
   id     String @id @default(uuid())
-  artist String
-  line   String
+  artist   String
+  line     String
+  imageUrl String?
 }
 
 model SiteSetting {

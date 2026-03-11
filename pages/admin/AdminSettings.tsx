@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchSettings } from '../../services/api';
+import { fetchSettings, API_BASE } from '../../services/api';
 
 const AdminSettings = () => {
   const [settings, setSettings] = useState<any>({});
@@ -24,7 +24,7 @@ const AdminSettings = () => {
     if (imageFile) formData.append('hero_image', imageFile);
 
     try {
-      const res = await fetch('http://localhost:5000/api/settings', {
+      const res = await fetch(`${API_BASE}/settings`, {
         method: 'POST',
         body: formData,
       });
@@ -52,7 +52,7 @@ const AdminSettings = () => {
           <label className="block text-sm font-medium text-gray-700 mb-1">Hero Image</label>
           <input type="file" onChange={e => e.target.files && setImageFile(e.target.files[0])} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-neutral-50 file:text-neutral-700 hover:file:bg-neutral-100" />
           {settings.hero_image && (
-            <img src={settings.hero_image.startsWith('http') ? settings.hero_image : `http://localhost:5000${settings.hero_image}`} alt="Current Hero" className="mt-2 h-32 object-cover rounded" />
+            <img src={settings.hero_image.startsWith('http') ? settings.hero_image : `${API_BASE.replace('/api', '')}${settings.hero_image}`} alt="Current Hero" className="mt-2 h-32 object-cover rounded" />
           )}
         </div>
         
@@ -60,6 +60,7 @@ const AdminSettings = () => {
           <label className="block text-sm font-medium text-gray-700 mb-1">Hero Description</label>
           <textarea 
             rows={4} 
+            maxLength={5000}
             className="w-full border-gray-300 rounded-md shadow-sm focus:border-black focus:ring-black p-2 border" 
             value={heroDesc}
             onChange={e => setHeroDesc(e.target.value)}

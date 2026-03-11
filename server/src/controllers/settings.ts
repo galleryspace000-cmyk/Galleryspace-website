@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { deleteCloudinaryImage } from '../services/cloudinaryUtils';
 
 export const getSettings = async (req: Request, res: Response) => {
   try {
@@ -34,7 +35,13 @@ export const updateSettings = async (req: Request, res: Response) => {
     }
 
     if (req.file) {
-      const heroImage = `/uploads/${req.file.filename}`;
+      const heroImage = req.file.path;
+      
+      const existingSetting = await prisma.siteSetting.findUnique({ where: { key: 'hero_image' }});
+      if (existingSetting && existingSetting.value) {
+        await deleteCloudinaryImage(existingSetting.value);
+      }
+
       await prisma.siteSetting.upsert({
         where: { key: 'hero_image' },
         update: { value: heroImage },

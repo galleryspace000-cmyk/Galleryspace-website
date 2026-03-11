@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { deleteCloudinaryImage } from '../services/cloudinaryUtils';
 
 export const getArtworks = async (req: Request, res: Response) => {
   try {
@@ -40,7 +41,7 @@ export const createArtwork = async (req: Request, res: Response) => {
     const { title, artistId, medium, dimensions, year, price, description, isGalleryCollection, isForSale } = req.body;
     let imageUrl = null;
     if (req.file) {
-      imageUrl = `/uploads/${req.file.filename}`;
+      imageUrl = req.file.path;
     }
     const artwork = await prisma.artwork.create({
       data: {
@@ -77,7 +78,7 @@ export const updateArtwork = async (req: Request, res: Response) => {
       isForSale: isForSale === 'true' || isForSale === true,
     };
     if (req.file) {
-      dataToUpdate.imageUrl = `/uploads/${req.file.filename}`;
+      dataToUpdate.imageUrl = req.file.path;
     }
     const artwork = await prisma.artwork.update({
       where: { id: String(req.params.id) },
@@ -91,6 +92,10 @@ export const updateArtwork = async (req: Request, res: Response) => {
 
 export const deleteArtwork = async (req: Request, res: Response) => {
   try {
+    const artwork = await prisma.artwork.findUnique({ where: { id: String(req.params.id) } });
+    if (artwork && artwork.imageUrl) {
+      await deleteCloudinaryImage(artwork.imageUrl);
+    }
     await prisma.artwork.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Artwork deleted successfully' });
   } catch (error) {

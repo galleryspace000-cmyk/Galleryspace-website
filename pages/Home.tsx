@@ -2,74 +2,61 @@
 import LayeredGalleryBlock from '@/components/LayeredGalleryBlock';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchSettings, fetchExhibitions, getImageUrl } from '../services/api';
-
-const artistQuotes = [
-  {
-    id: 1,
-    author: "Vincent Van Gogh",
-    text: "I dream my painting and I paint my dream.",
-    image: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=1000&auto=format&fit=crop"
-  },
-  {
-    id: 2,
-    author: "Pablo Picasso",
-    text: "Art washes away from the soul the dust of everyday life.",
-    image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=1000&auto=format&fit=crop"
-  },
-  {
-    id: 3,
-    author: "Frida Kahlo",
-    text: "I never paint dreams or nightmares. I paint my own reality.",
-    image: "https://images.unsplash.com/photo-1555461324-42b78a05c742?q=80&w=1000&auto=format&fit=crop"
-  },
-  {
-    id: 4,
-    author: "Henri Matisse",
-    text: "Creativity takes courage.",
-    image: "https://images.unsplash.com/photo-1578926375605-eaf7559b94cf?q=80&w=1000&auto=format&fit=crop"
-  },
-  {
-    id: 5,
-    author: "Claude Monet",
-    text: "Color is my day-long obsession, joy and torment.",
-    image: "https://images.unsplash.com/photo-1588523326164-92576b25076b?q=80&w=1000&auto=format&fit=crop"
-  }
-];
+import { fetchSettings, fetchExhibitions, fetchQuotes, getImageUrl } from '../services/api';
 
 const Home: React.FC = () => {
-  // --- STATE: Handle Quote Rotation ---
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('New');
 
   const [settings, setSettings] = useState<any>({});
   const [exhibitions, setExhibitions] = useState<any[]>([]);
+  const [artistQuotes, setArtistQuotes] = useState<any[]>([]);
 
   useEffect(() => {
     fetchSettings().then(setSettings).catch(console.error);
     fetchExhibitions().then(setExhibitions).catch(console.error);
+    fetchQuotes().then(setArtistQuotes).catch(console.error);
   }, []);
 
   useEffect(() => {
+    if (artistQuotes.length === 0) return;
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % artistQuotes.length);
-    }, 4000); 
+    }, 3000); 
     return () => clearInterval(interval);
-  }, []);
+  }, [artistQuotes.length]);
 
   // Filter exhibitions based on the active tab
   const getFilteredExhibition = () => {
     if (exhibitions.length === 0) return null;
     
+    const now = new Date();
+
     if (activeTab === 'New') {
-      // Find the first ongoing or upcoming exhibition
-      return exhibitions.find(e => e.status === 'ongoing' || e.status === 'upcoming') || exhibitions[0];
+      const ongoing = exhibitions.find(e => new Date(e.startDate) <= now && new Date(e.endDate) >= now);
+      if (ongoing) return ongoing;
+      
+      const upcoming = [...exhibitions]
+        .filter(e => new Date(e.startDate) > now)
+        .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+      if (upcoming.length > 0) return upcoming[0];
+      
+      const past = [...exhibitions]
+        .filter(e => new Date(e.endDate) < now)
+        .sort((a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime());
+      if (past.length > 0) return past[0];
+      
+      return exhibitions[0];
     } else if (activeTab === 'Upcoming') {
-      // Find the first upcoming exhibition
-      return exhibitions.find(e => e.status === 'upcoming') || null;
+      const upcoming = [...exhibitions]
+        .filter(e => new Date(e.startDate) > now)
+        .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+      return upcoming.length > 0 ? upcoming[0] : null;
     } else if (activeTab === 'Past') {
-      // Find the first past exhibition
-      return exhibitions.find(e => e.status === 'past') || null;
+      const past = [...exhibitions]
+        .filter(e => new Date(e.endDate) < now)
+        .sort((a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime());
+      return past.length > 0 ? past[0] : null;
     }
     return exhibitions[0];
   };
@@ -77,10 +64,20 @@ const Home: React.FC = () => {
   const currentExhibition = getFilteredExhibition();
   const currentQuote = artistQuotes[currentIndex];
 
+  const getExhibitionStatusLabel = (exhibition: any) => {
+    if (!exhibition) return '';
+    const now = new Date();
+    const start = new Date(exhibition.startDate);
+    const end = new Date(exhibition.endDate);
+    if (start <= now && end >= now) return 'Ongoing';
+    if (start > now) return 'Upcoming';
+    if (end < now) return 'Past';
+    return '';
+  };
+
   return (
     <div className="w-full bg-white text-[#1A1A1A] font-sans overflow-x-hidden">
       
-      {/* --- HERO SECTION --- */}
       <section className="min-h-screen flex items-center justify-center pt-32 pb-20 px-[8%]">
         <div className="flex flex-col md:flex-row items-center w-full max-w-[1400px] gap-12 md:gap-20">
           
@@ -88,7 +85,9 @@ const Home: React.FC = () => {
           <div className="flex-1 w-full h-[55vh] md:h-[70vh] relative overflow-hidden shadow-sm">
              <img 
                src={getImageUrl(settings.hero_image)} 
-               alt="Gallery Hero" 
+               alt={settings.hero_title || "GallerySpace Welcome Hero"} 
+               loading="lazy"
+               decoding="async"
                className="w-full h-full object-cover block transition-transform duration-1000 " 
              />
           </div>
@@ -105,7 +104,6 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* --- EXHIBITION SECTION --- */}
       <section className="py-32 px-[8%] bg-white relative">
         <div className="flex flex-col md:flex-row items-center gap-16 md:gap-[8%]">
           {/* Image Box */}
@@ -145,7 +143,7 @@ const Home: React.FC = () => {
               {currentExhibition ? (
                 <>
                   <span className="block text-xl md:text-2xl font-light tracking-wide text-gray-400 mb-4 uppercase">
-                    {currentExhibition.status} Exhibition
+                    {getExhibitionStatusLabel(currentExhibition)} Exhibition
                   </span>
                   
                   <h2 className="font-serif font-normal text-4xl md:text-5xl mb-6 text-[#1A1A1A]">
@@ -173,40 +171,36 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* --- QUOTE SECTION (FIXED HEIGHT) --- */}
-      {/* Changed py-40 to h-[600px] to prevent layout jumping */}
       <section className="h-[600px] px-[8%] bg-[#FAFAFA] border-t border-gray-100 flex flex-col items-center justify-center text-center transition-all duration-500">
         
-        {currentQuote && (
-          <>
+        {artistQuotes.length > 0 && currentQuote && (
+          <div key={currentIndex} className="w-full flex flex-col items-center animate-in fade-in zoom-in-95 duration-700">
             <div className="w-24 h-24 mb-8 rounded-full overflow-hidden border border-gray-200 shadow-inner flex items-center justify-center bg-gray-200">
                <img 
-                 src={currentQuote.image} 
-                 alt={currentQuote.author} 
+                 src={currentQuote.imageUrl || getImageUrl(currentQuote.imageUrl)} 
+                 alt={`Portrait of ${currentQuote.artist}`} 
+                 loading="lazy"
+                 decoding="async"
                  className="w-full h-full object-cover grayscale" 
                />
             </div>
 
-            <h3 className="font-serif text-3xl md:text-4xl text-[#1A1A1A] italic leading-tight mb-8 max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-              "{currentQuote.text}"
+            <h3 className="font-serif text-3xl md:text-4xl text-[#1A1A1A] italic leading-tight mb-8 max-w-3xl">
+              "{currentQuote.line}"
             </h3>
 
             <div className="flex items-center gap-6 mt-2">
                <span className="h-[1px] w-12 bg-neutral-300"></span>
                <span className="text-xs font-sans tracking-[0.25em] uppercase text-neutral-500 font-medium">
-                 {currentQuote.author}
+                 {currentQuote.artist}
                </span>
                <span className="h-[1px] w-12 bg-neutral-300"></span>
             </div>
-          </>
+          </div>
         )}
 
       </section>
 
-      {/* --- SOCIAL SIDEBAR --- */}
-     
-
-      {/* --- FOOTER --- */}
     </div>
   );
 };

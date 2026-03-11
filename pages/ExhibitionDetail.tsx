@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getImageUrl } from '../services/api';
+import { getImageUrl, API_BASE } from '../services/api';
 
 const ExhibitionDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -8,7 +8,7 @@ const ExhibitionDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/exhibitions/${id}`)
+    fetch(`${API_BASE}/exhibitions/${id}`)
       .then(res => res.json())
       .then(data => {
         setExhib(data);
@@ -38,7 +38,9 @@ const ExhibitionDetail: React.FC = () => {
 
         <img 
           src={getImageUrl(exhib.detailImage || exhib.coverImage)} 
-          alt="Exhibition View" 
+          alt={`Full view of the ${exhib.title} exhibition`} 
+          loading="lazy"
+          decoding="async"
           className="w-full h-auto mb-10 md:mb-16 shadow-lg object-cover max-h-[70vh]" 
         />
 
@@ -66,7 +68,9 @@ const ExhibitionDetail: React.FC = () => {
               <Link to={`/art/${art.id}`} key={art.id} className="block group">
                 <img 
                   src={getImageUrl(art.imageUrl)} 
-                  alt={art.title} 
+                  alt={`Artwork titled ${art.title} in the ${exhib.title} exhibition`} 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-64 object-cover mb-4 grayscale group-hover:grayscale-0 transition-all duration-500" 
                 />
                 <p className="text-center text-xs font-bold uppercase tracking-wide">{art.title}</p>

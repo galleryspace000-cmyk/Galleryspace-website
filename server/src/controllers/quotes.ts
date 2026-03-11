@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { deleteCloudinaryImage } from '../services/cloudinaryUtils';
 
 export const getQuotes = async (req: Request, res: Response) => {
   try {
@@ -13,8 +14,12 @@ export const getQuotes = async (req: Request, res: Response) => {
 export const createQuote = async (req: Request, res: Response) => {
   try {
     const { artist, line } = req.body;
+    let imageUrl = null;
+    if (req.file) {
+      imageUrl = req.file.path;
+    }
     const quote = await prisma.quote.create({
-      data: { artist, line }
+      data: { artist, line, imageUrl }
     });
     res.status(201).json(quote);
   } catch (error) {
@@ -25,9 +30,13 @@ export const createQuote = async (req: Request, res: Response) => {
 export const updateQuote = async (req: Request, res: Response) => {
   try {
     const { artist, line } = req.body;
+    const dataToUpdate: any = { artist, line };
+    if (req.file) {
+      dataToUpdate.imageUrl = req.file.path;
+    }
     const quote = await prisma.quote.update({
       where: { id: String(req.params.id) },
-      data: { artist, line }
+      data: dataToUpdate
     });
     res.json(quote);
   } catch (error) {
@@ -37,6 +46,10 @@ export const updateQuote = async (req: Request, res: Response) => {
 
 export const deleteQuote = async (req: Request, res: Response) => {
   try {
+    const quote = await prisma.quote.findUnique({ where: { id: String(req.params.id) } });
+    if (quote && quote.imageUrl) {
+      await deleteCloudinaryImage(quote.imageUrl);
+    }
     await prisma.quote.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Quote deleted successfully' });
   } catch (error) {

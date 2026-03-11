@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { deleteCloudinaryImage } from '../services/cloudinaryUtils';
 
 export const getArtists = async (req: Request, res: Response) => {
   try {
@@ -28,7 +29,7 @@ export const createArtist = async (req: Request, res: Response) => {
     const { name, bio, contactEmail, phone } = req.body;
     let imageUrl = null;
     if (req.file) {
-      imageUrl = `/uploads/${req.file.filename}`;
+      imageUrl = req.file.path;
     }
     const artist = await prisma.artist.create({
       data: { name, bio, contactEmail, phone, imageUrl }
@@ -44,7 +45,7 @@ export const updateArtist = async (req: Request, res: Response) => {
     const { name, bio, contactEmail, phone } = req.body;
     const dataToUpdate: any = { name, bio, contactEmail, phone };
     if (req.file) {
-      dataToUpdate.imageUrl = `/uploads/${req.file.filename}`;
+      dataToUpdate.imageUrl = req.file.path;
     }
     const artist = await prisma.artist.update({
       where: { id: String(req.params.id) },
@@ -58,6 +59,10 @@ export const updateArtist = async (req: Request, res: Response) => {
 
 export const deleteArtist = async (req: Request, res: Response) => {
   try {
+    const artist = await prisma.artist.findUnique({ where: { id: String(req.params.id) } });
+    if (artist && artist.imageUrl) {
+      await deleteCloudinaryImage(artist.imageUrl);
+    }
     await prisma.artist.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Artist deleted successfully' });
   } catch (error) {

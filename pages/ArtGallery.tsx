@@ -16,12 +16,12 @@ const ArtGallery: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-16 place-items-center">
         {collection.map((art) => (
           <Link to={`/art/${art.id}`} key={art.id} className="group block">
-             <div className="w-[300px] aspect-[4/5] bg-gray-200 mb-5 overflow-hidden shadow-sm">
+             <div className="w-[300px] aspect-[4/5] bg-neutral-100 flex items-center justify-center mb-5 overflow-hidden shadow-sm group/img cursor-pointer relative">
                <img 
                  src={getImageUrl(art.imageUrl)} 
                  alt={art.title} 
                  loading="lazy"
-                 className="w-full h-full object-cover " 
+                 className="w-full h-full object-contain object-center p-4 transition-transform duration-500 group-hover/img:scale-105" 
                />
             </div>
             <div className="text-center">

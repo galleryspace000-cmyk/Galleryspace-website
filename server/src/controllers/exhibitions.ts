@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { deleteCloudinaryImage } from '../services/cloudinaryUtils';
 
 export const getExhibitions = async (req: Request, res: Response) => {
   try {
@@ -53,10 +54,10 @@ export const createExhibition = async (req: Request, res: Response) => {
     if (req.files) {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       if (files['coverImage'] && files['coverImage'].length > 0) {
-        coverImage = `/uploads/${files['coverImage'][0].filename}`;
+        coverImage = files['coverImage'][0].path;
       }
       if (files['detailImage'] && files['detailImage'].length > 0) {
-        detailImage = `/uploads/${files['detailImage'][0].filename}`;
+        detailImage = files['detailImage'][0].path;
       }
     }
     
@@ -102,10 +103,10 @@ export const updateExhibition = async (req: Request, res: Response) => {
     if (req.files) {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       if (files['coverImage'] && files['coverImage'].length > 0) {
-        dataToUpdate.coverImage = `/uploads/${files['coverImage'][0].filename}`;
+        dataToUpdate.coverImage = files['coverImage'][0].path;
       }
       if (files['detailImage'] && files['detailImage'].length > 0) {
-        dataToUpdate.detailImage = `/uploads/${files['detailImage'][0].filename}`;
+        dataToUpdate.detailImage = files['detailImage'][0].path;
       }
     }
 
@@ -138,6 +139,11 @@ export const updateExhibition = async (req: Request, res: Response) => {
 
 export const deleteExhibition = async (req: Request, res: Response) => {
   try {
+    const exhibition = await prisma.exhibition.findUnique({ where: { id: String(req.params.id) } });
+    if (exhibition) {
+      if (exhibition.coverImage) await deleteCloudinaryImage(exhibition.coverImage);
+      if (exhibition.detailImage) await deleteCloudinaryImage(exhibition.detailImage);
+    }
     await prisma.exhibition.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Exhibition deleted successfully' });
   } catch (error) {

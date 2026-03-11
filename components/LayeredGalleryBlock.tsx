@@ -19,7 +19,6 @@ export default function LayeredGalleryBlock({ exhibition }: { exhibition: any })
   return (
     <div className="flex-1 w-full h-[600px] relative shadow-2xl overflow-hidden">
 
-      {/* LAYER 1 — BACKGROUND */}
       <div
         className="absolute inset-0 bg-cover bg-center blur-md scale-110 z-0"
         style={{
@@ -27,10 +26,8 @@ export default function LayeredGalleryBlock({ exhibition }: { exhibition: any })
         }}
       />
 
-      {/* DARK OVERLAY */}
       <div className="absolute inset-0 bg-black/30 z-10" />
 
-      {/* LAYER 2 — HORIZONTAL SCROLLING CAROUSEL */}
       <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
         <div className="w-full md:w-5/5 h-[50%] overflow-hidden  backdrop-blur-xl">
           <div className="flex w-max animate-horizontal-scroll gap-12">
@@ -38,7 +35,9 @@ export default function LayeredGalleryBlock({ exhibition }: { exhibition: any })
               <img
                 key={i}
                 src={img}
-                alt="Gallery scroll"
+                alt={`Scrolling gallery preview ${i + 1}`}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-[300px] object-cover blur-sm scale-105"
               />
             ))}
@@ -46,25 +45,23 @@ export default function LayeredGalleryBlock({ exhibition }: { exhibition: any })
         </div>
       </div>
 
-      {/* LAYER 3 — FOREGROUND IMAGE */}
       <div className="absolute inset-0 flex items-center justify-center z-30">
         <div className="w-4/5 md:w-3/5 h-[70%] shadow-2xl">
           <img
             src={coverUrl}
-            alt="Featured artwork"
+            alt={`Featured artwork for the exhibition`}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
         </div>
       </div>
 
-      {/* DATE LABEL */}
       <div className="absolute bottom-0 left-0 z-40 bg-white/90 backdrop-blur-md px-6 py-4">
         <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#1A1A1A]">
           {new Date(exhibition.startDate).toLocaleDateString()} - {new Date(exhibition.endDate).toLocaleDateString()}
         </span>
       </div>
-
-      {/* CSS ANIMATION */}
       <style>
         {`
           @keyframes horizontalScroll {
